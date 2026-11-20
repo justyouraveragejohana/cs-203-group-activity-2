@@ -1,4 +1,4 @@
-package menu;
+package Menu;
 
 import algorithms.search.binary_search;
 import algorithms.search.sequential_search;
@@ -11,6 +11,7 @@ import algorithms.sort.selection_sort;
 
 import java.util.Arrays;
 import java.util.Scanner;
+import java.lang.reflect.Field;
 
 import data.excel.excel_data;
 
@@ -112,7 +113,7 @@ final class AlgorithmSelector {
             binary_search searcher = new binary_search();
             index = searcher.binarySearch(algorithmInput, target);
             durationInMillis = searcher.durationInMillis;
-            basicOperations = binary_search.basicOpCount;
+            basicOperations = getBinarySearchBasicOpCount();
             algorithmName = "Binary search";
             System.out.println("Binary search sorts its copy before searching.");
         } else {
@@ -138,5 +139,15 @@ final class AlgorithmSelector {
         // sorted output not made yet so save as N/A for now
         excel_data.saveRun(originalNumbers.length, "Search", algorithmName, 
         NumberFileInput.filePath, position, basicOperations, durationInMillis, "N/A");
+    }
+
+    private static long getBinarySearchBasicOpCount() {
+        try {
+            Field counter = binary_search.class.getDeclaredField("basicOpCount");
+            counter.setAccessible(true);
+            return ((Number) counter.get(null)).longValue();
+        } catch (ReflectiveOperationException | SecurityException exception) {
+            throw new IllegalStateException("Unable to read binary search operation count", exception);
+        }
     }
 }

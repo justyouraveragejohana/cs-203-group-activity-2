@@ -1,4 +1,4 @@
-package menu;
+package Menu;
 
 import java.util.Arrays;
 import java.util.function.LongSupplier;
@@ -22,7 +22,7 @@ final class SortReporter {
 
 
         System.out.println(name + " completed in " + durationInMillis + " ms.");
-        System.out.println("Basic operations: " + basicOperationCounter.getAsLong());
+        System.out.println("Basic operations: " + basicOps);
 
         // save this run to excel
         // position of k is N/A since this is a sort
