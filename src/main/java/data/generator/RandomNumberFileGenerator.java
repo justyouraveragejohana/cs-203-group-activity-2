@@ -114,8 +114,7 @@ public class RandomNumberFileGenerator {
 
         try (BufferedWriter writer = Files.newBufferedWriter(outputFile, StandardCharsets.UTF_8)) {
             for (int i = 0; i < size; i++) {
-                int number = ThreadLocalRandom.current().nextInt(MAX_RANDOM_NUMBER + 1);
-                writer.write(Integer.toString(number));
+                writer.write(Integer.toString(numbers[i]));
 
                 // putting a space between numbers so they all go one line
                 if (i < size - 1) {
