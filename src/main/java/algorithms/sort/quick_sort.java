@@ -1,5 +1,7 @@
 package algorithms.sort;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class quick_sort {
       // Tracks the total number of key comparisons (basic operations)
     public static long basicOpCount = 0;
@@ -10,14 +12,20 @@ public class quick_sort {
         /**
      * Places the pivot element at its correct position and moves all smaller
      * elements to its left and larger elements to its right (Lomuto partition).
+     * A random pivot avoids consistently poor splits for ordered input.
      *
      * @param arr  The array being partitioned
      * @param low  The starting index
-     * @param high The ending index (chosen as the pivot)
+     * @param high The ending index
      * @return The final index of the pivot element
      */
     private static int partition(int[] arr, int low, int high) {
-        int pivot = arr[high]; // Choose the rightmost element as the pivot
+        int pivotIndex = ThreadLocalRandom.current().nextInt(low, high + 1);
+        int pivotValue = arr[pivotIndex];
+        arr[pivotIndex] = arr[high];
+        arr[high] = pivotValue;
+
+        int pivot = arr[high];
         int i = low - 1;       // Index of the smaller element boundary
 
         // Compare each element in the subarray against the pivot
@@ -68,13 +76,19 @@ public class quick_sort {
      * @param high The ending index of the current subarray
      */
     private static void quickSort(int[] arr, int low, int high) {
-        if (low < high) {
+        while (low < high) {
             // Partition the array and get the pivot's final sorted index
             int pivotIndex = partition(arr, low, high);
 
-            // Recursively sort elements before and after the pivot
-            quickSort(arr, low, pivotIndex - 1);
-            quickSort(arr, pivotIndex + 1, high);
+            // Recurse on the smaller side and iterate over the larger side
+            // to keep the call stack bounded even with an unbalanced pivot.
+            if (pivotIndex - low < high - pivotIndex) {
+                quickSort(arr, low, pivotIndex - 1);
+                low = pivotIndex + 1;
+            } else {
+                quickSort(arr, pivotIndex + 1, high);
+                high = pivotIndex - 1;
+            }
         }
        
     }
