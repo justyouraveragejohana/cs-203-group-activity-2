@@ -135,8 +135,8 @@ final class AlgorithmSelector {
         }
 
         // save this run to excel
-        // sorted output not made yet so save as N/A for now
-        excel_data.saveRun(originalNumbers.length, "Search", algorithmName, 
+        // sorted file is N/A since searches dont make a sroted output file
+        excel_data.saveRun(originalNumbers.length, NumberFileInput.inputOrder, NumberFileInput.hasRepeats, "Search", algorithmName, 
         NumberFileInput.filePath, String.valueOf(target), position, basicOperations, durationInMillis, "N/A");
     }
 }

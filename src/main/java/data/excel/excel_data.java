@@ -18,19 +18,19 @@ public class excel_data {
 
    // column names for the header row
    private static final String[] HEADERS = {
-      "Run", "Input Size", "Sort or Search", "Algorithm", "Input File Name", 
+      "Run", "Input Size", "Input Order", "Repeats", "Sort or Search", "Algorithm", "Input File Name", 
       "Searched Number (k)", "Position of k", "Basic Ops Count", "Runtime (ms)", "Sorted File Name" 
    };
 
    // column widths
-   private static final int[] WIDTHS = {6, 11, 14, 19, 19, 20, 13, 17, 15, 28};
+   private static final int[] WIDTHS = {6, 11, 12, 9, 14, 19, 19, 20, 13, 17, 15, 28};
 
    // adds run to excel file
    // searchedNumber and positionOfK are "N/A" for sorting runs
    // input and sorted file are the full paths to the files so they are clickable links
-   public static void saveRun (int inputSize, String sortOrSearch, String alg, 
-                              String inputFile, String searchedNumber, String positionOfK, long basicOps, 
-                              double runtime, String sortedFile) {
+   public static void saveRun (int inputSize, String inputOrder, String repeats, String sortOrSearch, 
+                              String alg, String inputFile, String searchedNumber, String positionOfK, 
+                              long basicOps, double runtime, String sortedFile) {
       try {
          XSSFWorkbook workbook;
          XSSFSheet sheet;
@@ -60,14 +60,16 @@ public class excel_data {
          // assigning columns/rows to their data
          setNumber(row, 0, rowNum, style);
          setNumber(row, 1, inputSize, style);
-         setText(row, 2, sortOrSearch, style);
-         setText(row, 3, alg, style);
-         setLink(workbook, row, 4, inputFile, style, linkStyle);
-         setNumberOrText(row, 5, searchedNumber, style);
-         setNumberOrText(row, 6, positionOfK, style);
-         setNumber(row, 7, basicOps, style);
-         setNumber(row, 8, runtime, style);
-         setLink(workbook, row, 9, sortedFile, style, linkStyle);
+         setText(row, 2, inputOrder, style);
+         setText(row, 3, repeats, style);
+         setText(row, 4, sortOrSearch, style);
+         setText(row, 5, alg, style);
+         setLink(workbook, row, 6, inputFile, style, linkStyle);
+         setNumberOrText(row, 7, searchedNumber, style);
+         setNumberOrText(row, 8, positionOfK, style);
+         setNumber(row, 9, basicOps, style);
+         setNumber(row, 10, runtime, style);
+         setLink(workbook, row, 11, sortedFile, style, linkStyle);
 
          //save file again with all the old rows plus the new one
          FileOutputStream out = new FileOutputStream(file);
