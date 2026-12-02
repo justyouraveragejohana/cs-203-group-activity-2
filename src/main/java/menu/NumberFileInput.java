@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Scanner;
+import java.util.Arrays;
 
 import data.reader.NumberFileReader;
 import data.generator.RandomNumberFileGenerator;
@@ -13,6 +14,10 @@ final class NumberFileInput {
     // name of the input file so it can be saved in the excel sheet
     static String filePath = "";
 
+    // how the numbers in the input file are arranged and if any repeat (this is for the excel sheet)
+    static String inputOrder = "";
+    static String hasRepeats = "";
+
     private NumberFileInput() {
     }
 
@@ -21,7 +26,7 @@ final class NumberFileInput {
         System.out.println("Choose an input file:");
         System.out.println("1. Generate a random numbered input file");
         System.out.println("2. Use an existing input file");
-        int sourceChoice = menu_input.readNumber(scanner, "Enter a choice (1-2): ", 1, 2);
+        int sourceChoice = MenuInput.readNumber(scanner, "Enter a choice (1-2): ", 1, 2);
 
         Path file;
         if (sourceChoice == 1) {
@@ -34,19 +39,74 @@ final class NumberFileInput {
         // saving just the file name for the excel sheet
         filePath = file.toAbsolutePath().toString();
 
-        return NumberFileReader.readNumbers(file);
+        int[] numbers = NumberFileReader.readNumbers(file);
+        describeNumbers(numbers);
+        return numbers;
     }
+
+    // looks at the numbers to find out their order and if there are any repeats
+    private static void describeNumbers(int[] numbers) {
+        boolean ascend = true;
+        boolean descend = true;
+
+        // checking numbers next to each other
+        for (int i = 0; i < numbers.length - 1; i++) {
+            if (numbers[i] > numbers[i + 1]) {
+                ascend = false;
+            }
+
+            if (numbers[i] < numbers[i + 1]) {
+                descend = false;
+            }
+        }
+
+        if (ascend) {
+            inputOrder = "Ascending";
+        }
+        else if (descend) {
+            inputOrder = "Descending";
+        }
+        else {
+            inputOrder = "Random";
+        }
+
+        // sort a copy so any repeated numbers end up next to each other
+        int[] copy = Arrays.copyOf(numbers, numbers.length);
+        Arrays.sort(copy);
+        hasRepeats = "No";
+        for (int i = 0; i < copy.length - 1; i++) {
+            // checking if two numbers next to each other are the same
+            if (copy[i] == copy[i + 1]) {
+                hasRepeats = "Yes";
+                break;
+            }
+        }
+    }
+
 
     /* Prompts for the output file size and name, then creates the file. */
     private static Path generateNumbersFile(Scanner scanner) throws IOException {
-        int size = menu_input.readNumber(scanner, "Enter the number of random integers to generate (0-1,000,000): ", 0, 1_000_000);
+        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate (0-1,000,000): ", 0, 1_000_000);
+
+        // asking user how the numbers should be ordered so we can test best and worst cases
+        System.out.println("How should the INPUT file numbers be arranged?");
+        System.out.println("1. Random");
+        System.out.println("2. Ascending");
+        System.out.println("3. Descending");
+        int order = MenuInput.readNumber(scanner, "Enter a choice (1-3): ", 1, 3);
+
+        // asking user if numbers can repeat also to test best and worse cases
+        System.out.println("Can numbers repeat?");
+        System.out.println("1. Yes");
+        System.out.println("2. No");
+        boolean repeats = MenuInput.readNumber(scanner, "Enter a choice (1-2): ", 1, 2) == 1;
 
         // keep asking until we get a file name that works
         while (true) {
             System.out.print("Enter an input file name (no need to add .txt to the end): ");
 
             try {
-                return RandomNumberFileGenerator.generateFile(size, scanner.nextLine().trim());
+                return RandomNumberFileGenerator.generateFile(size, scanner.nextLine().trim(), order, repeats);
             } catch (IllegalArgumentException e) {
                 // name was empty or bad character in it so tell them what happened and ask again
                 System.out.println(e.getMessage());
