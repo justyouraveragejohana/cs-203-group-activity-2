@@ -50,7 +50,8 @@ final class AlgorithmSelector {
     }
 
     // Dispatches the selected sorting algorithm. */
-    private static void runSort(int[] originalNumbers, int choice) {
+    // not private so the batch runner can use it too
+    static void runSort(int[] originalNumbers, int choice) {
         switch (choice) {
             case 1:
                 SortReporter.reportSort("Bubble sort", originalNumbers,
@@ -98,7 +99,8 @@ final class AlgorithmSelector {
     }
 
     // Copies the source data and reports the selected search result and timing.
-    private static void runSearch(int[] originalNumbers, int target, boolean useBinarySearch) {
+    // not private so the batch runner can use it too
+    static void runSearch(int[] originalNumbers, int target, boolean useBinarySearch) {
         int[] algorithmInput = Arrays.copyOf(originalNumbers, originalNumbers.length);
         int index;
         double durationInMillis;

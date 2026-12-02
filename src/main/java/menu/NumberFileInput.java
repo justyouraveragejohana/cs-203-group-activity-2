@@ -45,7 +45,8 @@ final class NumberFileInput {
     }
 
     // looks at the numbers to find out their order and if there are any repeats
-    private static void describeNumbers(int[] numbers) {
+    // not private so the batch runner can use it too
+    static void describeNumbers(int[] numbers) {
         boolean ascend = true;
         boolean descend = true;
 
@@ -86,7 +87,7 @@ final class NumberFileInput {
 
     /* Prompts for the output file size and name, then creates the file. */
     private static Path generateNumbersFile(Scanner scanner) throws IOException {
-        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate (0-1,000,000): ", 0, 1_000_000);
+        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate (0-100,000,000): ", 0, 100_000_000);
 
         // asking user how the numbers should be ordered so we can test best and worst cases
         System.out.println("How should the INPUT file numbers be arranged?");
