@@ -39,7 +39,7 @@ final class NumberFileInput {
 
     /* Prompts for the output file size and name, then creates the file. */
     private static Path generateNumbersFile(Scanner scanner) throws IOException {
-        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate (0-1,000,000): ", 0, 1_000_000);
+        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate: ", 0, 100_000_000);
 
         // keep asking until we get a file name that works
         while (true) {
