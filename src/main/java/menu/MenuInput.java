@@ -11,7 +11,8 @@ public class MenuInput {
     static int readNumber(Scanner scanner, String question, int min, int max) {
         while (true) {
             System.out.print(question);
-            String answer = scanner.nextLine().trim();
+            // removing commas so 100,000,000 works as well
+            String answer = scanner.nextLine().trim().replace(",", "");
 
             try {
                 int number = Integer.parseInt(answer);

@@ -12,13 +12,13 @@ import java.util.Arrays;
 
 /** Creates user-named text files containing random integer data. */
 public class RandomNumberFileGenerator {
-    private static final int MAX_SIZE = 100_000_000;
+    private static final int MAX_SIZE = Integer.MAX_VALUE - 8; // the most a java array can hold
     // nextInt uses an exclusive upper bound, so this generates values from 0 through 10.
     private static final int MAX_RANDOM_NUMBER = 1000;
 
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {
-            System.out.print("Enter the number of random integers to generate (0-100,000,000): ");
+            System.out.print("Enter the number of random integers to generate: ");
             if (!scanner.hasNextInt()) {
                 System.err.println("Please enter a whole number.");
                 return;
