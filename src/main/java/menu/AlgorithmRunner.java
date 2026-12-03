@@ -21,6 +21,9 @@ public class AlgorithmRunner {
             }
 
             AlgorithmSelector.run(numbers, scanner);
+        } catch (OutOfMemoryError error) {
+            // backup in case the memory check missed it
+            System.err.println("Not enough memory for that many numbers on this computer. Try a smaller size.");
         }
     }
 }

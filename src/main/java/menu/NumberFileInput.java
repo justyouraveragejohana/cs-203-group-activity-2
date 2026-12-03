@@ -87,7 +87,22 @@ final class NumberFileInput {
 
     /* Prompts for the output file size and name, then creates the file. */
     private static Path generateNumbersFile(Scanner scanner) throws IOException {
-        int size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate (0-100,000,000): ", 0, 100_000_000);
+        // keep asking until we get a size the computer has enough memory for
+        int size;
+        while(true) {
+            // 2,147,483,639 is the most numbers a java array can hold
+            size = MenuInput.readNumber(scanner, "Enter the number of random integers to generate: ", 0, 2_147_483_639);
+
+            // program hold about 3 copies of the numbers at once that are 4 bytes each
+            long needed = (long) size * 4 * 3;
+            long available = Runtime.getRuntime().maxMemory();
+
+            // checking if this computer has enough memory for that many numbers
+            if (needed <= available) {
+                break;
+            }
+            System.out.println("This device only has enough memory for " + (available / 12) + " numbers. Try a smaller size.");
+        }
 
         // asking user how the numbers should be ordered so we can test best and worst cases
         System.out.println("How should the INPUT file numbers be arranged?");
