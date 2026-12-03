@@ -91,7 +91,7 @@ public final class NumberFileReader {
         }
 
         if (badPiece != null) {
-            throwBadPiece(count, file badPiece);
+            throwBadPiece(count, file, badPiece);
         }
         if (inNumber) {
             numbers = saveNumber(numbers, count, current, negative, file);
