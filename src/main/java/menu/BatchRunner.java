@@ -1,9 +1,11 @@
+
 package menu;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import data.generator.RandomNumberFileGenerator;
@@ -17,13 +19,16 @@ public class BatchRunner {
     // ---------- change these to pick what gets run ----------
 
     // sizes to run, smallest first so if it gets stopped we still have the small ones done
+    // starts at 100,000 since smaller sizes aren't really a test
     private static final int[] SIZES = {
-        100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000
+        100_000, 200_000, 300_000, 400_000, 500_000,
+        600_000, 700_000, 800_000, 900_000, 1_000_000,
+        10_000_000, 25_000_000, 50_000_000, 75_000_000, 100_000_000
     };
 
-    // which input orders to make files for
+    // which input orders to make files for (RANDOM, ASCEND, DESCEND)
     private static final int[] ORDERS = {
-        RandomNumberFileGenerator.ASCEND, RandomNumberFileGenerator.DESCEND
+        RandomNumberFileGenerator.RANDOM, RandomNumberFileGenerator.ASCEND, RandomNumberFileGenerator.DESCEND
     };
 
     // false means no repeats (each number from 0 to size-1 shows up once)
@@ -33,9 +38,20 @@ public class BatchRunner {
     // 1 bubble, 2 heap, 3 insertion, 4 merge, 5 quick, 6 selection
     private static final int[] SORTS = {1, 2, 3, 4, 5, 6};
 
+    // bubble, insertion, and selection sort get skipped above this size because they take too long
+    // (at 1,000,000 they already take up to about 14 minutes, and every 10x bigger is about 100x slower)
+    private static final int SLOW_SORT_MAX_SIZE = 1_000_000;
+
     // true also runs the searches on each file:
     // sequential search for the first number (best case), sequential and binary search for -1 (not found, worst case)
     private static final boolean RUN_SEARCHES = true;
+
+    // false skips saving the sorted output files, at 100 million each one is almost 1 GB
+    private static final boolean SAVE_SORTED_FILES = false;
+
+    // false deletes each input file after its runs are done, to save disk space
+    // (the excel link to it won't open anymore, but the results are still saved)
+    private static final boolean KEEP_INPUT_FILES = true;
 
     // --------------------------------------------------------
 
@@ -56,27 +72,57 @@ public class BatchRunner {
         System.setOut(new PrintStream(new BothOutputStream(console, file), true));
         System.setErr(new PrintStream(new BothOutputStream(System.err, file), true));
 
+        SortReporter.saveSortedFiles = SAVE_SORTED_FILES;
+
         // counting how many runs there will be so we can show progress
-        int runsPerFile = SORTS.length + (RUN_SEARCHES ? 3 : 0);
-        int totalRuns = SIZES.length * ORDERS.length * runsPerFile;
+        int totalRuns = 0;
+        for (int size : SIZES) {
+            int runsPerFile = (RUN_SEARCHES ? 3 : 0);
+            for (int sort : SORTS) {
+                if (!skipSort(sort, size)) {
+                    runsPerFile++;
+                }
+            }
+            totalRuns += runsPerFile * ORDERS.length;
+        }
         int runNumber = 0;
         long batchStart = System.nanoTime();
 
         System.out.println("===== Batch started, " + totalRuns + " runs =====");
+        System.out.println("Java can use about " + (Runtime.getRuntime().maxMemory() / 12)
+                + " numbers on this computer.");
+
+        int[] numbers = null;
 
         // go through every size, then every order for that size
         for (int size : SIZES) {
+            // checking if this computer has enough memory for this size (about 3 copies of 4 bytes each)
+            if ((long) size * 4 * 3 > Runtime.getRuntime().maxMemory()) {
+                System.out.println();
+                System.out.println("SKIPPING size " + size + ": not enough memory on this computer.");
+                continue;
+            }
+
             for (int order : ORDERS) {
                 String fileName = orderName(order) + "-" + size;
 
+                // letting go of the last file's numbers first so we don't hold two big arrays at once
+                numbers = null;
+
                 // make the input file and read it back in, the same way the menu does
+                System.out.println();
+                System.out.println("Making " + fileName + ".txt ...");
                 Path inputFile = RandomNumberFileGenerator.generateFile(size, fileName, order, REPEATS);
-                int[] numbers = NumberFileReader.readNumbers(inputFile);
+                numbers = NumberFileReader.readNumbers(inputFile);
                 NumberFileInput.filePath = inputFile.toAbsolutePath().toString();
                 NumberFileInput.describeNumbers(numbers);
 
                 // run every sort on the same input file
                 for (int sort : SORTS) {
+                    // checking if this sort would take too long at this size
+                    if (skipSort(sort, size)) {
+                        continue;
+                    }
                     runNumber++;
                     printStart(runNumber, totalRuns, SORT_NAMES[sort], fileName, batchStart);
                     try {
@@ -104,11 +150,24 @@ public class BatchRunner {
                 } else if (RUN_SEARCHES) {
                     runNumber += 3; // empty file, nothing to search
                 }
+
+                // checking if we should delete the input file now that we're done with it
+                if (!KEEP_INPUT_FILES) {
+                    Files.deleteIfExists(inputFile);
+                    System.out.println("Deleted " + fileName + ".txt to save disk space.");
+                }
             }
         }
 
+        System.out.println();
         System.out.println("===== Batch finished in " + minutesSince(batchStart) + " minutes =====");
         file.close();
+    }
+
+    // checking if a sort is one of the slow ones (bubble, insertion, selection) and the size is too big for it
+    private static boolean skipSort(int sort, int size) {
+        boolean slowSort = (sort == 1 || sort == 3 || sort == 6);
+        return slowSort && size > SLOW_SORT_MAX_SIZE;
     }
 
     // prints which run is starting and how long the batch has been going
