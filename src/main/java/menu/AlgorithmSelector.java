@@ -8,6 +8,9 @@ import algorithms.sort.insertion_sort;
 import algorithms.sort.merge_sort;
 import algorithms.sort.quick_sort;
 import algorithms.sort.selection_sort;
+import algorithms.sort.bottom_up_merge_sort;
+import algorithms.sort.quick_insertion_sort;
+import algorithms.sort.binary_insertion_sort;
 
 import java.util.Arrays;
 import java.util.Scanner;
@@ -30,14 +33,61 @@ final class AlgorithmSelector {
         System.out.println("6. Selection sort");
         System.out.println("7. Sequential search");
         System.out.println("8. Binary search");
+        System.out.println("9. Bottom-up merge sort");
+        System.out.println("10. Binary insertion sort");
+        System.out.println("11. Hybrid quick sort (quick sort + insertion sort)");
         
-        // keeps asking until the type a number from 1 to 8
-        int choice = MenuInput.readNumber(scanner, "Enter a choice (1-8): ", 1, 8);
+        // keeps asking until the type a number from 1 to 11
+        int choice = MenuInput.readNumber(scanner, "Enter a choice (1-11): ", 1, 11);
 
-        if (choice >= 7) {
+        if (choice == 5) {
+            // quick sort asks which pivot the user wants to use first
+            System.out.println("Choose the pivot:");
+            System.out.println("1. First number");
+            System.out.println("2. Last number");
+            System.out.println("3. Middle number");
+            System.out.println("4. Random number");
+            System.out.println("5. Middle of three numbers (first, middle, last)");
+            int pivotChoice = MenuInput.readNumber(scanner, "Enter a choice (1-5): ", 1, 5);
+            runQuickSort(originalNumbers, pivotChoice);
+        } else if (choice == 7 || choice == 8) {
             runSelectedSearch(originalNumbers, scanner, choice == 8);
+        } else if (choice >= 9) {
+            runExtraCreditSort(originalNumbers, scanner, choice);
         } else {
             runSort(originalNumbers, choice);
+        }
+    }
+
+    // runs the extra credit sorts
+    private static void runExtraCreditSort(int[] originalNumbers, Scanner scanner, int choice) {
+        switch (choice) {
+            case 9:
+                SortReporter.reportSort("Bottom-up merge sort", originalNumbers, numbers -> {
+                    bottom_up_merge_sort sorter = new bottom_up_merge_sort();
+                    sorter.sort(numbers);
+                    return sorter.durationInMillis;
+                }, () -> bottom_up_merge_sort.basicOpCount);
+                break;
+            case 10:
+                SortReporter.reportSort("Binary insertion sort", originalNumbers, numbers -> {
+                    binary_insertion_sort sorter = new binary_insertion_sort();
+                    sorter.sort(numbers);
+                    return sorter.durationInMillis;
+                }, () -> binary_insertion_sort.basicOpCount);
+                break;
+            case 11:
+                // pieces this size or smaller get finished with insertion sort
+                System.out.println("Pieces this size or smaller get sorted with insertion sort (16 is a good place to start).");
+                int cutoff = MenuInput.readNumber(scanner, "Enter the cutoff size (1-1000): ", 1, 1000);
+                SortReporter.reportSort("Hybrid quick sort cutoff " + cutoff, originalNumbers, numbers -> {
+                    quick_insertion_sort sorter = new quick_insertion_sort(cutoff);
+                    sorter.sort(numbers);
+                    return sorter.durationInMillis;
+                }, () -> quick_insertion_sort.basicOpCount);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown sorting algorithm choice: " + choice);
         }
     }
 
@@ -96,6 +146,16 @@ final class AlgorithmSelector {
             default:
                 throw new IllegalArgumentException("Unknown sorting algorithm choice: " + choice);
         }
+    }
+
+    // runs quick sort with the pivot the user picked
+    private static void runQuickSort(int[] originalNumbers, int pivotChoice) {
+        String name = "Quick sort " + quick_sort.pivotName(pivotChoice) + " pivot";
+        SortReporter.reportSort(name, originalNumbers, numbers -> {
+            quick_sort sorter = new quick_sort(pivotChoice);
+            sorter.sort(numbers);
+            return sorter.durationInMillis;
+        }, () -> quick_sort.basicOpCount);
     }
 
     // Copies the source data and reports the selected search result and timing.

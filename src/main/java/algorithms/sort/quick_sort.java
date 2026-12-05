@@ -3,9 +3,28 @@ package algorithms.sort;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class quick_sort {
-      // Tracks the total number of key comparisons (basic operations)
     public static long basicOpCount = 0;
     public double durationInMillis = 0;  
+
+    // pivot choices the user can pick
+    public static final int FIRST = 1;
+    public static final int LAST = 2;
+    public static final int MIDDLE = 3;
+    public static final int RANDOM = 4;
+    public static final int MIDDLE_OF_THREE = 5;
+
+    // which pivot the sort uses
+    private final int pivotChoice;
+
+    // no pivot picked so it uses a random pivot
+    public quick_sort() {
+        this.pivotChoice = RANDOM;
+    }
+
+    // uses the pivot the user picked
+    public quick_sort(int pivotChoice) {
+        this.pivotChoice = pivotChoice;
+    }
 
 
 
@@ -19,8 +38,8 @@ public class quick_sort {
      * @param high The ending index
      * @return The final index of the pivot element
      */
-    private static int partition(int[] arr, int low, int high) {
-        int pivotIndex = ThreadLocalRandom.current().nextInt(low, high + 1);
+    private int partition(int[] arr, int low, int high) {
+        int pivotIndex = choosePivot(arr, low, high);
         int pivotValue = arr[pivotIndex];
         arr[pivotIndex] = arr[high];
         arr[high] = pivotValue;
@@ -75,7 +94,7 @@ public class quick_sort {
      * @param low  The starting index of the current subarray
      * @param high The ending index of the current subarray
      */
-    private static void quickSort(int[] arr, int low, int high) {
+    private void quickSort(int[] arr, int low, int high) {
         while (low < high) {
             // Partition the array and get the pivot's final sorted index
             int pivotIndex = partition(arr, low, high);
@@ -94,4 +113,56 @@ public class quick_sort {
     }
 
   
+    private int choosePivot(int[] arr, int low, int high) {
+        int middle = low + (high - low) / 2;
+        if (pivotChoice == FIRST) {
+            return low;
+        } else if (pivotChoice == LAST) {
+            return high;
+        } else if (pivotChoice == MIDDLE) {
+            return middle;
+        } else if (pivotChoice == RANDOM) {
+            return ThreadLocalRandom.current().nextInt(low, high + 1);
+        }
+
+        // middle of three is just the middle value of the first, middle, and last numbers
+        int a = arr[low];
+        int b = arr[middle];
+        int c = arr[high];
+        basicOpCount++; // comparing a and b
+        if (a < b) {
+            basicOpCount++; // comparing b and c
+            if (b < c) {
+                return middle; // a < b < c, so b is in the middle
+            }
+            basicOpCount++; // comparing a and c
+            if (a < c) {
+                return high; // a < c <= b, so c is in the middle
+            }
+            return low; // c <= a < b, so a is in the middle
+        } else {
+            basicOpCount++; // comparing a and c
+            if (a < c) {
+                return low; // b <= a < c, so a is in the middle
+            }
+            basicOpCount++; // comparing b and c
+            if (b < c) {
+                return high; // b < c <= a, so c is in the middle
+            }
+            return middle; // c <= b <= a, so b is in the middle
+        }
+    }
+
+    public static String pivotName(int choice) {
+        if (choice == FIRST) {
+            return "first";
+        } else if (choice == LAST) {
+            return "last";
+        } else if (choice == MIDDLE) {
+            return "middle";
+        } else if (choice == RANDOM) {
+            return "random";
+        }
+        return "middle-of-three";
+    }
 }
