@@ -24,7 +24,7 @@ public class MenuInput {
             } catch (NumberFormatException e) {
                 // asks again bc user typed something wrong again
             }
-            System.out.println("Please enter a whole number from " + min + " to " + max + ".");
+            System.out.println("Please enter a the input size: ");
         }
     }
 
