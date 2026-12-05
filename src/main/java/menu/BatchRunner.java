@@ -21,9 +21,7 @@ public class BatchRunner {
     // sizes to run, smallest first so if it gets stopped we still have the small ones done
     // starts at 100,000 since smaller sizes aren't really a test
     private static final int[] SIZES = {
-        100_000, 200_000, 300_000, 400_000, 500_000,
-        600_000, 700_000, 800_000, 900_000, 1_000_000,
-        10_000_000, 25_000_000, 50_000_000, 75_000_000, 100_000_000
+        100_000_000, 200_000_000, 300_000_000, 400_000_000, 500_000_000, 600_000_000, 700_000_000, 800_000_000, 900_000_000, 1_000_000_000
     };
 
     // which input orders to make files for (RANDOM, ASCEND, DESCEND)
@@ -36,7 +34,7 @@ public class BatchRunner {
 
     // which sorts to run, same numbers as the menu
     // 1 bubble, 2 heap, 3 insertion, 4 merge, 5 quick, 6 selection
-    private static final int[] SORTS = {1, 2, 3, 4, 5, 6};
+    private static final int[] SORTS = { 2, 4, 5,};
 
     // bubble, insertion, and selection sort get skipped above this size because they take too long
     // (at 1,000,000 they already take up to about 14 minutes, and every 10x bigger is about 100x slower)
