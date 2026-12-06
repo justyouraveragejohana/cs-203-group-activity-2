@@ -54,8 +54,22 @@ public class excel_data {
          // put a new empty row after previous one is made
          int rowNum = sheet.getLastRowNum() + 1;
          XSSFRow row = sheet.createRow(rowNum);
-         XSSFCellStyle style = makeRowStyle(workbook);
-         XSSFCellStyle linkStyle = makeLinkStyle(workbook);
+         XSSFCellStyle style;
+         XSSFCellStyle linkStyle;
+         XSSFRow firstRun = sheet.getRow(1);
+
+         // checking if a run is already saved so we can reuse its styles
+         // making new styles for every run fills the file with thousands of copies, and after a
+         // couple thousand runs the excel library thinks the file is a "zip bomb" and won't open it
+         if (firstRun != null && firstRun.getCell(0) != null && firstRun.getCell(6) != null) {
+            style = firstRun.getCell(0).getCellStyle();
+            linkStyle = firstRun.getCell(6).getCellStyle();
+         }
+         else {
+            // first run in the file, so make the styles
+            style = makeRowStyle(workbook);
+            linkStyle = makeLinkStyle(workbook);
+         }
 
          // assigning columns/rows to their data
          setNumber(row, 0, rowNum, style);
@@ -80,7 +94,9 @@ public class excel_data {
          System.out.println("Run " + rowNum + " saved to " + file.getAbsolutePath());
       } catch (IOException e) {
          // usually happens if the excel file is open while the program is running
+         // also prints the real reason so we know if it's something else
          System.out.println("Could not save to " + FILE_NAME + ", close the Excel file and try again.");
+         System.out.println("Reason: " + e.getMessage());
       }
    }
 
