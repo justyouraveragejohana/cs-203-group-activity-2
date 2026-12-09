@@ -64,10 +64,11 @@ Choose whether to generate a random input file or use an existing file.
 **Use an existing input file:**
  
 Put the `.txt` file in your `Downloads` folder, then enter its name (with or
-without `.txt`). The numbers can be separated by spaces, commas, or line
-breaks. Empty files are okay. The program checks the numbers itself to find
-their order (random, ascending, or descending) and whether any repeat, so
-that can be saved in Excel too.
+without `.txt`). It must contain whole numbers (integers), separated by spaces,
+commas, tabs, or line breaks. Negative numbers are accepted; decimals and other
+characters are not. For example, `12, -3  45` is valid. Empty files are okay.
+The program checks the numbers itself to find their order (random, ascending,
+or descending) and whether any repeat, so that can be saved in Excel too.
  
 ### 2. Choose an algorithm
  
@@ -98,36 +99,32 @@ saving it isn't part of the runtime. Searches don't make a sorted file.
 `Downloads/algorithm-results.xlsx`. The file is made the first time you run
 the program. The columns are:
  
-| Column | What it shows |
-| --- | --- |
-| Run | Run number |
-| Input Size | How many numbers were in the input file |
-| Input Order | Random, Ascending, or Descending |
-| Repeats | Yes or No |
-| Sort or Search | Which kind of algorithm ran |
-| Algorithm | The algorithm's name. Quick sort includes the pivot (for example, "Quick sort median-of-three pivot") and hybrid quick sort includes the cutoff (for example, "Hybrid quick sort cutoff 16") |
-| Input File Name | Link to the input file |
-| Searched Number (k) | The number searched for (N/A for sorts) |
-| Position of k | Where it was found, or Not Found (N/A for sorts) |
-| Basic Ops Count | Number of comparisons |
-| Runtime (ms) | How long the algorithm took in milliseconds |
-| Sorted File Name | Link to the sorted output file (N/A for searches) |
+- **Run:** Run number
+- **Input Size:** How many numbers were in the input file
+- **Input Order:** Random, Ascending, or Descending
+- **Repeats:** Yes or No
+- **Sort or Search:** Which kind of algorithm ran
+- **Algorithm:** The algorithm's name. Quick sort includes the pivot (for example, "Quick sort median-of-three pivot") and hybrid quick sort includes the cutoff (for example, "Hybrid quick sort cutoff 16")
+- **Input File Name:** Link to the input file
+- **Searched Number (k):** The number searched for (N/A for sorts)
+- **Position of k:** Where it was found, or Not Found (N/A for sorts)
+- **Basic Ops Count:** Number of comparisons
+- **Runtime (ms):** How long the algorithm took in milliseconds
+- **Sorted File Name:** Link to the sorted output file (N/A for searches)
  
 Close the Excel file before running the program. If it's open, the run can't
 be saved and the program will say so.
  
 ## Algorithms
  
-| Type | Algorithm | Summary |
-| --- | --- | --- |
-| Sort | Bubble sort | Repeatedly swaps adjacent out-of-order values. |
-| Sort | Heap sort | Builds a max heap and repeatedly moves its largest value to the end. |
-| Sort | Insertion sort | Inserts each value into its position in the sorted portion. |
-| Sort | Merge sort | Recursively sorts halves and merges them. |
-| Sort | Quick sort | Partitions around a pivot and recursively sorts each side. The pivot can be the first, last, middle, random, or median-of-three value. |
-| Sort | Selection sort | Repeatedly selects the smallest remaining value. |
-| Search | Sequential search | Checks values in order until the target is found or the input ends. |
-| Search | Binary search | Searches a sorted copy by repeatedly halving the search range. |
+- **Sort — Bubble sort:** Repeatedly swaps adjacent out-of-order values.
+- **Sort — Heap sort:** Builds a max heap and repeatedly moves its largest value to the end.
+- **Sort — Insertion sort:** Inserts each value into its position in the sorted portion.
+- **Sort — Merge sort:** Recursively sorts halves and merges them.
+- **Sort — Quick sort:** Partitions around a pivot and recursively sorts each side. The pivot can be the first, last, middle, random, or median-of-three value.
+- **Sort — Selection sort:** Repeatedly selects the smallest remaining value.
+- **Search — Sequential search:** Checks values in order until the target is found or the input ends.
+- **Search — Binary search:** Searches a sorted copy by repeatedly halving the search range.
  
 ### Extra Credit Algorithms
  
@@ -135,12 +132,10 @@ These are improved versions of the sorts above. The slides mention
 better pivot choices, switching to insertion sort for small subarrays, and
 bottom-up merge sort. But binary insertion sort is from outside the slides.
  
-| Type | Algorithm | Summary |
-| --- | --- | --- |
-| Sort | Quick sort pivot choice | Part of option 5. Lets you compare pivots, like how the first or last value as the pivot is the worst case on sorted input. |
-| Sort | Bottom-up merge sort | Merge sort using loops instead of recursion. Merges pieces of size 1, then 2, then 4, and so on, and skips a merge when the two pieces are already in order. |
-| Sort | Binary insertion sort | Insertion sort that uses binary search to find where each value goes. Uses fewer comparisons, but still shifts values one at a time. |
-| Sort | Hybrid quick sort | Quick sort with a random pivot that switches to insertion sort once a piece is at or below the cutoff size. |
+- **Sort — Quick sort pivot choice:** Part of option 5. Lets you compare pivots, like how the first or last value as the pivot is the worst case on sorted input.
+- **Sort — Bottom-up merge sort:** Merge sort using loops instead of recursion. Merges pieces of size 1, then 2, then 4, and so on, and skips a merge when the two pieces are already in order.
+- **Sort — Binary insertion sort:** Insertion sort that uses binary search to find where each value goes. Uses fewer comparisons, but still shifts values one at a time.
+- **Sort — Hybrid quick sort:** Quick sort with a random pivot that switches to insertion sort once a piece is at or below the cutoff size.
  
 ## Project structure
  
