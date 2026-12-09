@@ -65,7 +65,7 @@ You can make a new input file or use one you already have.
 
 **Using your own file:**
 
-Put the `.txt` file in your Downloads folder and type its name. The numbers can be split up by spaces, commas, or new lines. The program figures out the order and whether there are repeats by itself, so that can go in the Excel file too.
+The file should be a .txt file of whole numbers. The numbers can be separated by spaces, commas, tabs, or new lines (or a mix). For example, 5 3 9, 5,3,9, or one number per line all work. The files this program makes use spaces.
 
 ### 2. Pick an algorithm
 
