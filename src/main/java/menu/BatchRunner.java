@@ -43,10 +43,9 @@ public class BatchRunner {
     private static final int BINARY_INSERTION = 12;
     private static final int HYBRID_QUICK = 13;
 
-    // ---------- change these to pick what gets run ----------
+    // change these to pick what gets run
 
-    // sizes to run, smallest first so if it gets stopped we still have the small ones done
-    // starts at 100,000 since smaller sizes aren't really a test
+    // sizes to run
     private static final int[] SIZES = {
         100_000, 200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000,
         10_000_000, 20_000_000, 30_000_000, 40_000_000, 50_000_000,
@@ -68,52 +67,41 @@ public class BatchRunner {
         BOTTOM_UP_MERGE, BINARY_INSERTION, HYBRID_QUICK
     };
 
-    // cutoff size for hybrid quick sort (pieces this size or smaller get sorted with insertion sort)
+    // cutoff size for hybrid quick sort, pieces this size or smaller get sorted with insertion sort
     private static final int HYBRID_CUTOFF = 16;
 
     // bubble, insertion, selection, and binary insertion sort get skipped above this size
-    // because they grow like n^2 (at 1,000,000 bubble sort already takes about 14 minutes,
-    // and every 10x bigger is about 100x slower, so 10 million would take about a day)
     private static final int SLOW_SORT_MAX_SIZE = 1_000_000;
 
-    // quick sort with the first or last number as the pivot on ascending or descending input is its worst case (n^2)
-    // so it gets skipped above this size for the same reason
+    // quick sort with the first or last number as the pivot on ascending or descending input is its worst case so it gets skipped above this size for the same reason
     private static final int QUICK_WORST_CASE_MAX_SIZE = 1_000_000;
 
-    // with repeats there are only 1,001 different numbers, so at big sizes each number shows up thousands of times
-    // all the equal numbers end up on the same side of the pivot, so every quick sort (and hybrid) grows like n^2
-    // (about n^2 / 2002 comparisons, 10 million takes about a minute but 100 million would take about 1.5 hours per run)
-    // so quick sorts on input with repeats get skipped above this size
+    // quick sorts on input with repeats get skipped above this size
     private static final int QUICK_REPEATS_MAX_SIZE = 10_000_000;
 
-    // to make the times more accurate, short runs get repeated and each try is saved as its own excel row
-    // so they can be averaged (short times jump around more, long ones barely change)
+    // to make the times more accurate short runs get repeated so they can be averaged
     private static final int TRIES = 3;
     // runs that take longer than this only run once
     private static final long REPEAT_IF_UNDER_MS = 10_000;
 
-    // true also runs the searches on each file:
-    // sequential search for the first number (best case), the middle number (average case), and -1 (not found, worst case)
-    // binary search for the middle number (best case, found on the first try) and -1 (not found, worst case)
+    // true runs the searches on each file
+    // sequential search for the first number (best case), the middle number (average case), and -1 (which is not found so worst case)
+    // binary search for the middle number (best case) and -1 (nwhich is not found so worst case)
     private static final boolean RUN_SEARCHES = true;
 
-    // false skips saving the sorted output files, at 100 million each one is almost 1 GB
+    // false skips saving the sorted output files bc it takes up much space when the number get larger
     private static final boolean SAVE_SORTED_FILES = false;
 
-    // input files bigger than this get deleted after their runs to save disk space
-    // (all the files above 1 million together would be around 20 GB)
-    // the excel link to a deleted file won't open anymore, but the results are still saved
+    // input files bigger than this get deleted after their runs to save us some disk space
+    // the excel link to a deleted file won't open anymore but the results are still saved
     private static final int KEEP_INPUT_FILES_UP_TO = 1_000_000;
-
-    // --------------------------------------------------------
 
     public static void main(String[] args) throws IOException {
         // stops POI from printing this: Log4j could not find a logging provider
         System.setProperty("log4j2.loggerContextFactory",
                 "org.apache.logging.log4j.simple.SimpleLoggerContextFactory");
 
-        // everything printed also goes into batch-log.txt in downloads
-        // so we have a backup of every result even if the terminal gets cleared
+        // everything printed also goes into batch-log.txt in downloads so we have a backup of every result even if the terminal clears
         Path logFile = Path.of(System.getProperty("user.home"), "Downloads", "batch-log.txt");
         PrintStream console = System.out;
         OutputStream file = new FileOutputStream(logFile.toFile(), true); // true adds to the end of the log
@@ -126,7 +114,7 @@ public class BatchRunner {
         int fileNumber = 0;
         long batchStart = System.nanoTime();
 
-        System.out.println("===== Batch started, " + totalFiles + " input files =====");
+        System.out.println("Batch started, " + totalFiles + " input files ");
         System.out.println("Java can use about " + (Runtime.getRuntime().maxMemory() / 12)
                 + " numbers on this computer.");
 
@@ -134,12 +122,12 @@ public class BatchRunner {
 
         int[] numbers = null;
 
-        // go through every size, then every order, then with and without repeats
+        // go through every size then every order then with and without repeats
         for (int size : SIZES) {
             // checking if this computer has enough memory for this size (about 3 copies of 4 bytes each)
             if ((long) size * 4 * 3 > Runtime.getRuntime().maxMemory()) {
                 System.out.println();
-                System.out.println("SKIPPING size " + size + ": not enough memory on this computer.");
+                System.out.println("Skipping size " + size + ": not enough memory on the computer.");
                 fileNumber += ORDERS.length * REPEATS.length;
                 continue;
             }
@@ -154,8 +142,8 @@ public class BatchRunner {
 
                     // make the input file and read it back in, the same way the menu does
                     System.out.println();
-                    System.out.println("===== File " + fileNumber + "/" + totalFiles + ": making " + fileName
-                            + ".txt (batch running for " + minutesSince(batchStart) + " min) =====");
+                    System.out.println("File " + fileNumber + "/" + totalFiles + ": making " + fileName
+                            + ".txt (batch running for " + minutesSince(batchStart) + " min) ");
                     Path inputFile = RandomNumberFileGenerator.generateFile(size, fileName, order, repeats);
                     numbers = NumberFileReader.readNumbers(inputFile);
                     NumberFileInput.filePath = inputFile.toAbsolutePath().toString();
@@ -163,7 +151,7 @@ public class BatchRunner {
 
                     // run every algorithm on the same input file
                     for (int algorithm : ALGORITHMS) {
-                        // checking if this algorithm would take too long on this file
+                        // checking if the algorithm would take too long on this file
                         if (skipAlgorithm(algorithm, size, order, repeats)) {
                             System.out.println("Skipping " + algorithmName(algorithm) + " on " + fileName
                                     + " (it would take too long at this size)");
@@ -177,7 +165,7 @@ public class BatchRunner {
                         runSearches(numbers, fileName);
                     }
 
-                    // checking if this input file is big enough that we should delete it to save disk space
+                    // checking if the input file is big enough that we should delete it to save space
                     if (size > KEEP_INPUT_FILES_UP_TO) {
                         Files.deleteIfExists(inputFile);
                         System.out.println("Deleted " + fileName + ".txt to save disk space.");
@@ -187,11 +175,11 @@ public class BatchRunner {
         }
 
         System.out.println();
-        System.out.println("===== Batch finished in " + minutesSince(batchStart) + " minutes =====");
+        System.out.println("Batch finished in " + minutesSince(batchStart) + " minutes ");
         file.close();
     }
 
-    // runs one algorithm, then runs it again (up to TRIES times total) if it was quick
+    // runs one algorithm then runs it again up to 'TRIES' times total if it was quick
     private static void runWithTries(int algorithm, int[] numbers, String fileName) {
         for (int tryNumber = 1; tryNumber <= TRIES; tryNumber++) {
             System.out.println();
@@ -211,15 +199,14 @@ public class BatchRunner {
             }
             long tookMs = (System.nanoTime() - start) / 1_000_000;
 
-            // checking if this run was long enough that running it again won't change much
+            // checking if the run was long enough that running it again won't change much
             if (tookMs >= REPEAT_IF_UNDER_MS) {
                 return;
             }
         }
     }
 
-    // runs one algorithm on a copy of the numbers and saves it to excel, the same way the menu does
-    // the names match the menu so the excel rows line up
+    // runs one algorithm on a copy of the numbers and saves it to excel
     private static void runAlgorithm(int algorithm, int[] numbers) {
         if (algorithm == BUBBLE) {
             AlgorithmSelector.runSort(numbers, 1);
@@ -262,10 +249,10 @@ public class BatchRunner {
 
     // runs the best, average, and worst case searches on one file
     private static void runSearches(int[] numbers, String fileName) {
-        // the number in the middle spot of the input file (average case for sequential search)
+        // the number in the middle spot of the input file (average case for sequential)
         int middleNumber = numbers[numbers.length / 2];
 
-        // the number binary search checks first, so it's found right away (best case for binary search)
+        // the number binary search checks first so it's found right away (best case)
         // binary search sorts its copy first, so this finds the middle number of the sorted numbers
         int[] sortedCopy = Arrays.copyOf(numbers, numbers.length);
         Arrays.sort(sortedCopy);
@@ -285,7 +272,6 @@ public class BatchRunner {
 
     // checking if an algorithm would take too long on this file
     private static boolean skipAlgorithm(int algorithm, int size, int order, boolean repeats) {
-        // bubble, insertion, selection, and binary insertion sort grow like n^2
         boolean slowSort = (algorithm == BUBBLE || algorithm == INSERTION
                 || algorithm == SELECTION || algorithm == BINARY_INSERTION);
         if (slowSort && size > SLOW_SORT_MAX_SIZE) {
@@ -308,8 +294,7 @@ public class BatchRunner {
         return false;
     }
 
-    // runs every algorithm a few times on small inputs before the real runs, without saving anything
-    // java speeds code up after it runs it a few times, so this keeps the first real runs from looking slower
+    // runs every algorithm a few times on small inputs before the real runs without saving anything
     private static void warmUp() {
         System.out.println("Warming up (not saved)...");
         for (int round = 0; round < 3; round++) {
@@ -350,7 +335,7 @@ public class BatchRunner {
         return quick_sort.MIDDLE_OF_THREE;
     }
 
-    // the name of each algorithm, the same as the menu uses
+    // the name of each algorithm
     private static String algorithmName(int algorithm) {
         if (algorithm == BUBBLE) {
             return "Bubble sort";
@@ -382,12 +367,12 @@ public class BatchRunner {
         return "random";
     }
 
-    // how many minutes since the batch started, rounded to one decimal
+    // how many minutes since the batch started
     private static double minutesSince(long start) {
         return Math.round((System.nanoTime() - start) / 6_000_000_000.0) / 10.0;
     }
 
-    // sends everything to two places at once: the terminal and the log file
+    // sends everything to two the terminal and the log file
     private static class BothOutputStream extends OutputStream {
         private final OutputStream first;
         private final OutputStream second;
