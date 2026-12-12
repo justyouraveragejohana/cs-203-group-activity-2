@@ -29,7 +29,7 @@ The file you run is always `src/main/java/menu/AlgorithmRunner.java`. It starts 
 2. Open the project folder.
 3. Open `AlgorithmRunner.java` and click **Run** above `main`.
 
-### Terminal (works with any editor)
+### Terminal
 
 ### 1. Check your Java version
 
@@ -39,11 +39,11 @@ Open **Terminal** (Mac) or **Command Prompt** (Windows) and type:
 java -version
 ```
 
-Remember the number it shows (like 22). You'll need it in step 4.
+Remember the java version because you might need it in step 4.
 
 ### 2. Download Maven
 
-Go to **maven.apache.org/download.cgi**. Under **Files**, download:
+Go to **maven.apache.org/download.cgi**. Under **Downloads**, download:
 
 - **Mac:** the **Binary tar.gz archive**
 - **Windows:** the **Binary zip archive**
@@ -71,7 +71,7 @@ If the downloaded file ends in `.tar.gz`, use `tar -xzf` and add `.gz` to the fi
 
    This only lasts while that window is open, so run it again if you open a new one.
 
-Check it worked (it should print a Maven version):
+Run this to check it worked:
 
 ```shell
 mvn -version
@@ -81,7 +81,7 @@ If you downloaded a different Maven version, change `3.10.3` in these commands t
 
 ### 4. Change the Java version in pom.xml
 
-Open `pom.xml` in the project folder (TextEdit or Notepad works) and find:
+Open `pom.xml` in the project folder and find:
 
 ```xml
 <maven.compiler.release>25</maven.compiler.release>
@@ -95,7 +95,7 @@ Change `25` to your Java number from step 1 and save. If your Java is 25 or newe
 cd "path/to/BrownNyakairu-CS203-F26-Project2"
 ```
 
-Tip: type `cd ` (with a space), drag the folder into the window, and press Enter.
+You can just drag the folder into the window after typing cd, it's faster and more accurate that way.
 
 ### 6. Run it
 
