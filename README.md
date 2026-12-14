@@ -2,20 +2,10 @@
 
 Group 2: Micaiah Brown and Johana Nyakairu
 
-## What this program does
-
-This is a Java program that runs in the terminal. You give it a file of numbers, pick a sorting or searching algorithm, and it tells you how long the algorithm took and how many comparisons it made. We used it to get all the data in our report.
-
-It can:
-
-- make an input file for you, or use one you already have
-- make the numbers random, ascending, or descending, with or without repeats, so you can test the best, average, and worst cases
-- save the sorted numbers to a new file
-- save every run as a row in an Excel file
 
 ## What you need
 
-- **Java (JDK 25)**
+- **Java (version 17 or higher)**
 - **Maven**, if you're running it from a terminal or a code editor that isn't VS Code. Maven also downloads Apache POI for you, which is what the program uses to make the Excel file.
 - A **Downloads** folder in your home folder. The program saves everything there. Most computers already have one. If yours doesn't, make one first, or the program can't save anything.
 
