@@ -6,8 +6,7 @@ Group 2: Micaiah Brown and Johana Nyakairu
 ## What you need
 
 - **Java (version 17 or higher)**
-- **Maven**, if you're running it from a terminal or a code editor that isn't VS Code. Maven also downloads Apache POI for you, which is what the program uses to make the Excel file.
-- A **Downloads** folder in your home folder. The program saves everything there. Most computers already have one. If yours doesn't, make one first, or the program can't save anything.
+- **Maven** if you're running it from a terminal or a code editor that isn't VS Code. Maven also downloads Apache POI for you which is what the program uses to make the Excel file.
 
 ## How to run it
 
